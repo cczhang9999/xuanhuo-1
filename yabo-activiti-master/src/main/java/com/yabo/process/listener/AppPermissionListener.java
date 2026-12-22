@@ -9,6 +9,7 @@ import com.yabo.process.service.ActLogService;
 import com.yabo.process.service.FormService;
 import com.yabo.util.ApplicationContextUtil;
 import com.yabo.util.HttpClientUtil;
+import com.yabo.util.LocalDemoSupport;
 import com.yabo.util.RedisUtils;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.delegate.DelegateTask;
@@ -37,6 +38,9 @@ public class AppPermissionListener implements TaskListener {
         String userName = "流程系统";
         String taskDefinitionKey = delegateTask.getTaskDefinitionKey();
         String modelKey = delegateTask.getProcessDefinitionId().split(":")[0];
+        boolean localDemoSimulation = LocalDemoSupport.isDemoProcessDefinitionId(delegateTask.getProcessDefinitionId());
+        logger.info("App permission local simulation: processDefinitionId={}, enabled={}",
+                delegateTask.getProcessDefinitionId(), localDemoSimulation);
         String taskName = delegateTask.getName();
         String taskId = delegateTask.getId();
 
@@ -53,7 +57,9 @@ public class AppPermissionListener implements TaskListener {
         }
 
 
-        if (preTriggerTime != null && !preTriggerTime.isEmpty() && !preTriggerTime.equals("null")) {
+        if (localDemoSimulation) {
+            result = "本地测试：已模拟完成，未调用 SSO 授权接口";
+        } else if (preTriggerTime != null && !preTriggerTime.isEmpty() && !preTriggerTime.equals("null")) {
             logger.info(processInstanceId + " - 流程延迟任务启动，时间为：" + preTriggerTime);
             long time = 0L;
             //  获取时间戳
@@ -75,33 +81,41 @@ public class AppPermissionListener implements TaskListener {
         }
 
 
-        //获取流程任务节点表单
-        FormService formServcie = ApplicationContextUtil.getObject(FormService.class);
-        FormEntity formEntity = formServcie.findByModelKeyAndNodeId(modelKey, taskDefinitionKey);
-        String configuration = formEntity.getConfiguration();
-        JSONArray jsonArray = JSON.parseArray(configuration);
-
         //拼凑act_log详情内容
         List<Map<String, Object>> detail = new ArrayList<Map<String, Object>>();
         Map<String, Object> status = new HashMap<String, Object>();
         status.put("status", taskName);
         detail.add(status);
 
-        for (Object obj : jsonArray) {
-            Map<String, Object> paramForm = JSON.parseObject(obj.toString(), Map.class);
-            Object idField = paramForm.get("idField");
-            if (ObjectUtils.isEmpty(idField)) {
-                return;
+        if (localDemoSimulation) {
+            Map<String, Object> simulatedRemark = new HashMap<String, Object>();
+            simulatedRemark.put("id", "remark");
+            simulatedRemark.put("name", "备注");
+            simulatedRemark.put("value", result);
+            detail.add(simulatedRemark);
+        } else {
+            //获取流程任务节点表单
+            FormService formServcie = ApplicationContextUtil.getObject(FormService.class);
+            FormEntity formEntity = formServcie.findByModelKeyAndNodeId(modelKey, taskDefinitionKey);
+            String configuration = formEntity.getConfiguration();
+            JSONArray jsonArray = JSON.parseArray(configuration);
+
+            for (Object obj : jsonArray) {
+                Map<String, Object> paramForm = JSON.parseObject(obj.toString(), Map.class);
+                Object idField = paramForm.get("idField");
+                if (ObjectUtils.isEmpty(idField)) {
+                    return;
+                }
+                Map<String, Object> param = new HashMap<String, Object>();
+                param.put("id", idField.toString());
+                param.put("name", paramForm.get("name"));
+                if (("remark").equals(String.valueOf(idField))) {
+                    param.put("value", result);
+                } else {
+                    param.put("value", null);
+                }
+                detail.add(param);
             }
-            Map<String, Object> param = new HashMap<String, Object>();
-            param.put("id", idField.toString());
-            param.put("name", paramForm.get("name"));
-            if (("remark").equals(String.valueOf(idField))) {
-                param.put("value", result);
-            } else {
-                param.put("value", null);
-            }
-            detail.add(param);
         }
 
         //提交任务日志

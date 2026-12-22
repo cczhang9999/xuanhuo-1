@@ -806,7 +806,18 @@ export default {
       this.user_id = userData.user.id;
     }
 
-    this.params = JSON.parse(sessionStorage.getItem("params"));
+    const savedParams = sessionStorage.getItem("params");
+    try {
+      this.params = savedParams ? JSON.parse(savedParams) : null;
+    } catch (error) {
+      this.params = null;
+    }
+    if (!this.params || !this.params.type) {
+      this.loading = false;
+      this.$message.error("流程页面参数已失效，请从流程列表重新打开");
+      this.$router.replace({ name: "processList" });
+      return;
+    }
     this.showTable(this.params);
     this.sessionVisible();
   },
@@ -1178,7 +1189,14 @@ export default {
             }
             this.loading = false;
             this.scheduleInjectCommonFields();
+          } else {
+            this.loading = false;
+            this.$message.error(res.msg || res.message || "流程表单加载失败，请刷新重试");
           }
+        })
+        .catch(() => {
+          this.loading = false;
+          this.$message.error("流程表单加载失败，请刷新重试");
         });
     },
 

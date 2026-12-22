@@ -1,6 +1,7 @@
 package com.yabo.system.entity;
 
 import java.util.Date;
+import javax.persistence.Column;
 
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -27,6 +28,7 @@ public class ExceptionLogEntity extends BaseEntity {
 	private String operMethod;// 请求方法
 	private String excRequParam;// 请求参数
 	private String excName;//异常名称
+	@Column(columnDefinition = "TEXT")
 	private String excMessage;//  异常信息
 	private String operUserId;// 操作人id
 	private String operUserName;// 操作人

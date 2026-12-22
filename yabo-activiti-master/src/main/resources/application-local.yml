@@ -1,5 +1,11 @@
 server:
   port: 8080
+  address: 127.0.0.1
+
+auth:
+  local-demo:
+    enabled: true
+    process-key: appPermissionProcess
 
 netfile:
   path: /private/tmp/xuanhuo-uploads
@@ -58,8 +64,8 @@ spring:
     database-schema-update: true
     check-process-definitions: false
   redis:
-    host: valkey-149f4629-ob-3c2b.j.aivencloud.com
-    port: 15067
+    host: ${SPRING_REDIS_HOST:valkey-149f4629-ob-3c2b.j.aivencloud.com}
+    port: ${SPRING_REDIS_PORT:15067}
     username: ${SPRING_REDIS_USERNAME:default}
     password: ${SPRING_REDIS_PASSWORD}
     ssl: true

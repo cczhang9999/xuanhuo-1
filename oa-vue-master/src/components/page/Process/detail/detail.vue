@@ -350,9 +350,11 @@
 
 <script>
 import E from "wangeditor";
+const { normalizeAppointmentFieldNames } = require("@/utils/appointmentField");
 export default {
   props: {
     detail: Array,
+    processKey: String,
     // domain_list: Array,
     entrance: String
   },
@@ -362,6 +364,7 @@ export default {
       domainList: [],
       ip_Switch: false,
       many_colum: [
+        '是否预约',
         'IDC审批',
         '文件路径',
         '实例项目',
@@ -574,23 +577,18 @@ export default {
     }
   },
   watch: {
-    detail(val) {
-      this.data = this.normalizeDetail(val)
-      this.data.forEach(item => {
-        if (item.value && String(item.value).includes(',')) {
-          item.value = String(item.value).replace(/,/g, "\n");
-        }
-      })
-      console.log(val,'1111')
+    detail() {
+      this.syncDetail()
     },
-    // domain_list(value) {
-    //   this.domainList = value;
-    // }
+    processKey() {
+      this.syncDetail()
+    }
   },
   created() {
     if (this.entrance == 'Approve') {
       this.ip_Switch = true
     }
+    this.syncDetail()
   },
   beforeDestroy() {
     // 销毁编辑器
@@ -605,6 +603,14 @@ export default {
     }
   }, // beforeDestroy
   methods: {
+    syncDetail() {
+      this.data = normalizeAppointmentFieldNames(this.normalizeDetail(this.detail), this.processKey)
+      this.data.forEach(item => {
+        if (item.value && String(item.value).includes(',')) {
+          item.value = String(item.value).replace(/,/g, "\n");
+        }
+      })
+    },
     normalizeDetail(val) {
       if (!Array.isArray(val)) {
         return val || [];

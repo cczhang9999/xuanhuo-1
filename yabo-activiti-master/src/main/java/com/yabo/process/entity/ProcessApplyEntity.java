@@ -7,6 +7,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiParam;
 import lombok.Data;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
 import javax.persistence.Transient;
@@ -28,6 +29,7 @@ public class ProcessApplyEntity extends BaseEntity {
     @ApiParam(hidden = true)
     private String processInstanceId;
     @ApiParam(required = true)
+    @Column(columnDefinition = "LONGTEXT")
     private String detail;
     @ApiParam(required = false)
     private String keyWord;

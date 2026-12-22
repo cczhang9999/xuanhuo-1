@@ -15,4 +15,8 @@ The backend integrates with external services. Credentials are not stored in sou
 
 For local development, start the backend with the `test,local` profiles and the frontend with `npm run serve`. The frontend development server proxies API requests to `http://localhost:8080`.
 
-The frontend can use a local demo identity when the SSO service is unavailable. Set `VUE_APP_LOCAL_DEMO_AUTH=true` in `oa-vue-master/.env.local`, then restart `npm run serve`. This bypass is limited to Vue's development build and is disabled in test and production builds. The demo identity displays the application shell and menus only; protected backend data and actions still require a real SSO token.
+For local workflow testing without an SSO account, set `VUE_APP_LOCAL_DEMO_AUTH=true` in `oa-vue-master/.env.local`, then restart `npm run serve` and start the backend with the `local` profile. The frontend uses the fixed virtual identity `local-demo` / `本地演示用户`; the local backend accepts its placeholder token and returns an in-memory user instead of looking up that identity in CMDB/SSO. This mode is enabled only by `application-local.yml`; other profiles continue to require valid JWTs.
+
+If port `8080` is already in use, set `VUE_APP_BACKEND_PROXY_URL=http://127.0.0.1:<backend-port>` when starting the frontend and start the local backend on that port.
+
+When local demo authentication is enabled, both the backend and Vue development server bind to `127.0.0.1`. Keep them on loopback: the demo identity can use protected OA APIs. Models and workflow instances are still saved to the configured shared `activiti_dev` database. The virtual user has no roles or groups; assign test approval tasks directly to `local-demo`. Local user lists contain only this virtual user and do not call CMDB/SSO.

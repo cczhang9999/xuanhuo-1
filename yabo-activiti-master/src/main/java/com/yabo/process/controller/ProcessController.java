@@ -144,6 +144,15 @@ public class ProcessController extends BaseController {
      */
     private Set<String> getUserProcessPermissions(UserEntity user) {
 
+        if (LocalDemoSupport.isDemoUser(user.getId())) {
+            Set<String> localProcessKeys = new HashSet<String>();
+            String localProcessKey = ApplicationContextUtil.getObject(org.springframework.core.env.Environment.class)
+                    .getProperty("auth.local-demo.process-key", "");
+            if (!localProcessKey.isEmpty()) {
+                localProcessKeys.add(localProcessKey);
+            }
+            return localProcessKeys;
+        }
 
         // 获取用户所有角色
         Set<UserRoleRelationEntity> urs = userRoleRelationService.findByUserId(user.getId());
@@ -188,6 +197,24 @@ public class ProcessController extends BaseController {
 
         if (processKeys.isEmpty()) {
             return ResultUtil.success(ResponseCodeEnum.MODEL_PERMISSION_NONE);
+        }
+
+        if (LocalDemoSupport.isDemoUser(user.get().getId())) {
+            String localProcessKey = ApplicationContextUtil.getObject(org.springframework.core.env.Environment.class)
+                    .getProperty("auth.local-demo.process-key", "");
+            List<ProcessDefinition> localDefinitions = repositoryService.createProcessDefinitionQuery()
+                    .processDefinitionKey(localProcessKey).latestVersion().list();
+            List<ProcessPageModel> localModels = new ArrayList<ProcessPageModel>();
+            for (ProcessDefinition definition : localDefinitions) {
+                localModels.add(new ProcessPageModel(definition.getId(), definition.getDeploymentId(), definition.getName(),
+                        definition.getDescription(), "本地测试", "LOCAL001", definition.getResourceName(),
+                        definition.getKey(), definition.getDiagramResourceName(), definition.getVersion()));
+            }
+            Map<String, List<ProcessPageModel>> localData = new LinkedHashMap<String, List<ProcessPageModel>>();
+            if (!localModels.isEmpty()) {
+                localData.put("本地测试", localModels);
+            }
+            return ResultUtil.success(localData, ResponseCodeEnum.SUCCESS);
         }
 
         String processKeysString = "";

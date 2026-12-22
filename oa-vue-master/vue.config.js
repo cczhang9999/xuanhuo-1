@@ -30,6 +30,7 @@ Date.prototype.Format = function (fmt) {
   return fmt;
 };
 var myversion = new Date().Format("yyMMddhh");
+const localDemoAuthEnabled = process.env.VUE_APP_LOCAL_DEMO_AUTH === "true";
 
 module.exports = {
   publicPath: "/",
@@ -69,7 +70,7 @@ module.exports = {
   },
   devServer: {
     port: 30104, // 端口号
-    host: "0.0.0.0",
+    host: localDemoAuthEnabled ? "127.0.0.1" : "0.0.0.0",
     https: false, // https:{type:Boolean}
     open: true, //配置自动启动浏览器
     proxy: {
@@ -96,7 +97,7 @@ module.exports = {
         },
       },
       "": {
-        target: "http://localhost:8080",
+        target: process.env.VUE_APP_BACKEND_PROXY_URL || "http://localhost:8080",
         changeOrigin: true,
         pathRewrite: {
           "": "",

@@ -15,6 +15,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Map;
 
 @Component
@@ -25,6 +27,14 @@ public class ValidateLoginInterceptor implements HandlerInterceptor {
         String token = request.getHeader("authorization");
         String requestUtl = request.getRequestURI();
         if (StringUtils.isNotBlank(token)) {
+            if (JwtUtil.isLocalDemoToken(token)) {
+                if (isLoopback(request.getRemoteAddr())) {
+                    return true;
+                }
+                log.error("请求：【{}】,本地演示token仅允许回环地址", requestUtl);
+                printResult(response);
+                return false;
+            }
             Claims claims = JwtUtil.verifyJwt(token);
             Map<?, ?> dataMap = (Map<?, ?>) claims.get("data");
             if (dataMap.get("user_id") != null) {
@@ -38,6 +48,14 @@ public class ValidateLoginInterceptor implements HandlerInterceptor {
             printResult(response, "请求token不存在，用户未登录");
         }
         return false;
+    }
+
+    private boolean isLoopback(String remoteAddress) {
+        try {
+            return InetAddress.getByName(remoteAddress).isLoopbackAddress();
+        } catch (UnknownHostException e) {
+            return false;
+        }
     }
 
     private void printResult(HttpServletResponse response) {

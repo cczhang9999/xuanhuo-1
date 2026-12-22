@@ -11,6 +11,7 @@ import com.yabo.process.service.AppPermissionService;
 import com.yabo.process.service.ProcessApplyService;
 import com.yabo.system.service.ConfigurationService;
 import com.yabo.util.RedisUtils;
+import com.yabo.util.LocalDemoSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.TaskService;
@@ -58,6 +59,12 @@ public class AppPermissionServiceImpl implements AppPermissionService {
      */
     @Override
     public List findApp(String userId) {
+        if (LocalDemoSupport.isDemoUser(userId)) {
+            List<Map<String, Object>> demoApps = new ArrayList<Map<String, Object>>();
+            demoApps.add(demoApp("test-app-001", "测试应用", "test-app", "测试系统", "test-system", "测试环境"));
+            demoApps.add(demoApp("test-app-002", "测试门户", "test-portal", "测试系统", "test-system", "预发环境"));
+            return demoApps;
+        }
         String token = configurationService.getValueByCode("cmdb.fetch.token");
         String url = configurationService.getValueByCode("sso.url.new");
         Map<String, Object> appList = appPermissionClient.getAppList(url, token, userId);
@@ -75,6 +82,19 @@ public class AppPermissionServiceImpl implements AppPermissionService {
         return projectInfoList;
     }
 
+
+    private Map<String, Object> demoApp(String id, String name, String alias, String categoryName, String categoryAlias, String envName) {
+        Map<String, Object> app = new LinkedHashMap<String, Object>();
+        app.put("id", id);
+        app.put("name", name);
+        app.put("alias", alias);
+        app.put("categoryId", "test-category");
+        app.put("categoryName", categoryName);
+        app.put("category_alias", categoryAlias);
+        app.put("envName", envName);
+        app.put("envEnum", envName);
+        return app;
+    }
 
     /**
      * 修改外部应用临时权限

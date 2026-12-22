@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import com.yabo.process.entity.GroupEntity;
 import com.yabo.process.service.GroupService;
 import com.yabo.util.ApplicationContextUtil;
+import com.yabo.util.LocalDemoSupport;
 
 /**
  * 根据模型，任务节点及审批人变更条件进行审批人自动切换
@@ -37,6 +38,13 @@ public class AssigneeByConditionListener implements TaskListener {
 
 	@Override
 	public void notify(DelegateTask delegateTask) {
+        TaskEntity localTask = (TaskEntity) delegateTask;
+        ExecutionEntity localExecution = localTask.getExecution();
+        if (LocalDemoSupport.isDemoProcess(localExecution.getProcessDefinitionKey())) {
+            localTask.setAssignee("local-demo");
+            logger.info("Local demo approval assigned to local-demo for process {}", localExecution.getProcessDefinitionKey());
+            return;
+        }
 		//把lab对应的value值按逗号切割成集合 --project
 		List<String> expresses = Optional.ofNullable(label).map(lab->Arrays.asList(String.valueOf(label.getValue(delegateTask)).split(",")))
 		.orElseThrow(()->new ActivitiException("该任务结点未设置动态审批用户分配条件！"));

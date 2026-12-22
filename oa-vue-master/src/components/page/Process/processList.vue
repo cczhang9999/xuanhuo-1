@@ -280,7 +280,7 @@ export default {
       let self = this;
       self.loading = false;
       self
-        .$get(self.baseURL + self.site.processList + "/" + this.user_id)
+        .$get(self.baseURL + self.site.processList + "/" + this.userId)
         .then((res) => {
           if (res.code == 0) {
             self.tableData = res.object;

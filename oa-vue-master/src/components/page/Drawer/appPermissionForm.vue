@@ -111,7 +111,7 @@
                   </td>
                 </tr>
                 <tr class="tr">
-                  <td class="td"><span class="tag"></span>是否预发</td>
+                  <td class="td"><span class="tag"></span>是否预约</td>
                   <td>
                     <el-switch @change="changeTime" v-model="preTriggerTime">
                     </el-switch>
@@ -174,6 +174,7 @@
 <script>
 import { parseTime } from "@/utils/validate";
 import commonStartFieldsMixin from './commonStartFieldsMixin';
+const { appendAppointmentDraftState, getAppointmentDraftState } = require('@/utils/appointmentField');
 export default {
   mixins: [commonStartFieldsMixin],
   props: {
@@ -376,6 +377,7 @@ export default {
           }
         }
       });
+      that.preTriggerTime = getAppointmentDraftState(data);
     },
     /** 是否永久开通 */
     handlePermanent(value) {
@@ -391,6 +393,7 @@ export default {
       for (let value in that.form) {
         contValue.push(that.form[value]);
       }
+      contValue = appendAppointmentDraftState(contValue, that.preTriggerTime);
       let formData = new FormData();
       formData.append('title', that.title);
       formData.append('processDefinitionId', that.modelId);

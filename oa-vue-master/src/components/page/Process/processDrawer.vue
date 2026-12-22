@@ -122,7 +122,7 @@
               <img v-else-if="detailName == '预发环境' || detailName == '预发'" src="../../../assets/img/UAT.png" />
               <img v-else-if="detailName == '压测环境' || detailName == '压测'" src="../../../assets/img/UAT02.png" />
             </div>
-            <detail :detail="detail">
+            <detail :detail="detail" :process-key="scope.processDefinitionKey">
               <template v-if="scope.processDefinitionName === 'ip加白审批流程'" slot="extraHtml">
                 <div class="ip_result">
                   <el-button @click="downImg" v-if="isDownImg" type="primary" size="mini">下载图片</el-button>
@@ -706,6 +706,7 @@ import style from "@/styles/variables.scss";
 import E from "wangeditor";
 import { getSocket } from '@/utils/webSocket'
 import { parseTime } from "@/utils/validate"
+const { normalizeAppointmentFieldNames } = require("@/utils/appointmentField")
 
 export default {
   components: {
@@ -1526,8 +1527,8 @@ export default {
             that.curRollBak = that.rollBakConf[rbVer];
             // that.getRollbakList();
           }
-          this.bignContent = slefData;
-          this.detail = (slefData[0] || {}).detail;
+          this.bignContent = normalizeAppointmentFieldNames(slefData, scope.processDefinitionKey);
+          this.detail = (this.bignContent[0] || {}).detail;
           this.drawerLoading = false;
         } else {
           this.$message.error(res.msg);

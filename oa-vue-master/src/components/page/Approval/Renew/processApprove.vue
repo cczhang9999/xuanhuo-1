@@ -259,7 +259,7 @@
               style="margin-bottom: 10px"
               >编辑机器配置</el-button
             >
-            <detail :detail="detail" :entrance="authority">
+            <detail :detail="detail" :process-key="modelKey" :entrance="authority">
               <template
                 v-if="scope.processApply.type === 'ipAddWhiteProcess'"
                 slot="extraHtml"
@@ -1454,6 +1454,7 @@ import {
 } from "./expectCompleteTimeRules";
 import { EXPECT_BY_PROCESS } from "../../Drawer/commonProcessFields";
 import { parseTime } from "@/utils/validate";
+const { normalizeAppointmentFieldNames } = require("@/utils/appointmentField");
 export default {
   components: {
     detail: () => import("../../Process/detail/detail"),
@@ -2542,8 +2543,9 @@ export default {
               } else {
               }
             });
-            this.bignContent = res.object.actLog;
-            this.detail = res.object.actLog[0].detail;
+            const processKey = this.modelKey || (this.scope.processApply || {}).type;
+            this.bignContent = normalizeAppointmentFieldNames(res.object.actLog, processKey);
+            this.detail = (this.bignContent[0] || {}).detail || [];
             if (
               this.scope &&
               this.scope.processApply &&
